@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.PermissionMapper">
+
+    <sql id="Base_Column_List">
+        id,user_id,disk_files_id,level,
+    </sql>
+
+    <select id="selectAll" resultType="com.example.entity.Permission">
+        select permission.*,
+        user.name as userName,
+        disk_files.name as diskName
+        from permission
+        left join disk_files
+        on permission.files_id=disk_files.id
+        left join user
+        on permission.user_id=user.id
+        <where>
+            <if test="id != null"> and id= #{id}</if>
+
+            <if test="level != null"> and level= #{level}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectById" resultType="com.example.entity.Permission">
+        select
+        <include refid="Base_Column_List" />
+        from permission
+        where id = #{id}
+    </select>
+
+    <delete id="deleteById">
+        delete from permission
+        where  id = #{id}
+    </delete>
+
+    <insert id="insert" parameterType="com.example.entity.Permission" useGeneratedKeys="true">
+        insert into permission
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="files_id != null">files_id,</if>
+                <if test="user_id != null">user_id,</if>
+                <if test="level != null">level,</if>
+
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="files_id != null">#{filesId},</if>
+                <if test="user_id != null">#{userId},</if>
+                <if test="level != null">#{level},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Permission">
+        update permission
+        <set>
+            <if test="files_id != null">
+                files_id = #{filesId},
+            </if>
+            <if test="user_id != null">
+                user_id = #{userId},
+            </if>
+
+            <if test="level != null">
+                level = #{level},
+            </if>
+        </set>
+        where id = #{id} 
+    </update>
+
+</mapper>
